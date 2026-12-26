@@ -118,7 +118,7 @@ bool landmark_file_found(const std::string& file)
     const std::string file_name = remove_extension(file);
     const std::string landmark_file = file_name + ".txt";
 
-    const std::fstream fs(landmark_file);
+    const std::ifstream fs(landmark_file); //read-only, so files we cannot write to are still found
     return fs.good();
 }
 
