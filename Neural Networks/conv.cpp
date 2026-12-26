@@ -2,17 +2,13 @@
 #include <torch/torch.h>
 #include <iostream>
 #include <string>
+#include "mnist_header.h"
 #include <vector>
 #include <opencv2/core/core.hpp>
 #include <opencv2/opencv.hpp>
 #include <opencv2/highgui/highgui.hpp>
 
 //Read mnist
-static uint32_t swap_endian(uint32_t val)
-{
-    val = ((val << 8) & 0xFF00FF00) | ((val >> 8) & 0xFF00FF);
-    return (val << 16) | (val >> 16);
-}
 
 /*We can find the mnist file foramt at http://yann.lecun.com/exdb/mnist/
 Ubyte file consists values like MagicNumber, NumItems, NumRows, NumCols, Data
@@ -28,19 +24,19 @@ static torch::Tensor read_mnist_images(const std::string& image_filename)
     uint32_t rows;
     uint32_t cols;
 
-    image_file.read(reinterpret_cast<char*>(&magic), 4);
-    magic = swap_endian(magic);
+    magic = mnist::read_u32_be(image_file);
 
     //2051 is magic number for images
-    if (magic != 2051)
+    if (magic != mnist::image_magic)
     {
         std::cout << "Incorrect image file magic: " << magic << '\n';
         return torch::tensor(-1);
     }
 
-    image_file.read(reinterpret_cast<char*>(&num_items), 4);
-    image_file.read(reinterpret_cast<char*>(&rows), 4);
-    image_file.read(reinterpret_cast<char*>(&cols), 4);
+    //The counts are big-endian too, not only the magic number
+    num_items = mnist::read_u32_be(image_file);
+    rows = mnist::read_u32_be(image_file);
+    cols = mnist::read_u32_be(image_file);
 
     const torch::Tensor tensor = torch::empty({ num_items, 1, rows, cols }, torch::kByte);
     image_file.read(reinterpret_cast<char*>(tensor.data_ptr()), tensor.numel());
@@ -55,16 +51,16 @@ static torch::Tensor read_mnist_labels(const std::string& label_filename)
     uint32_t magic;
     uint32_t num_labels;
 
-    label_file.read(reinterpret_cast<char*>(&magic), 4);
+    magic = mnist::read_u32_be(label_file);
 
-    //2049 is magic number for images
-    if (magic != 2049)
+    //2049 is magic number for labels
+    if (magic != mnist::label_magic)
     {
-        std::cout << "Incorrect image file magic: " << magic << '\n';
+        std::cout << "Incorrect label file magic: " << magic << '\n';
         return torch::tensor(-1);
     }
 
-    label_file.read(reinterpret_cast<char*>(&num_labels), 4);
+    num_labels = mnist::read_u32_be(label_file);
 
     const torch::Tensor tensor = torch::empty(num_labels, torch::kByte);
     label_file.read(reinterpret_cast<char*>(tensor.data_ptr()), num_labels);
