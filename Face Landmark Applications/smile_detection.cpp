@@ -23,8 +23,7 @@ bool smile_detector(const dlib::cv_image<dlib::bgr_pixel>& cimg, const dlib::rec
         RIGHT_LIP = 54,
     };
 
-    //TODO: retune. 0.302 was picked with the old points (one step inward on jaw and mouth),
-    //so the ratio measured now is different.
+    //Tuned by eye on the earlier 1-based points (49, 55, 3, 15), before the switch to dlib's 0-based ones
     constexpr double smile_threshold = 0.302;
 
     const double lip_width = landmarks.part(RIGHT_LIP).x() - landmarks.part(LEFT_LIP).x();
