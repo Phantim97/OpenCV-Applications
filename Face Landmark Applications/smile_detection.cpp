@@ -14,14 +14,16 @@
 
 bool smile_detector(const dlib::cv_image<dlib::bgr_pixel>& cimg, const dlib::rectangle& face, const dlib::full_object_detection& landmarks)
 {
+    //dlib's 68 points count from 0; the usual diagram counts from 1, so subtract 1 from its numbers
     enum BodyPart
     {
-        LEFT_JAW = 3,
-        RIGHT_JAW = 15,
-        LEFT_LIP = 49,
-        RIGHT_LIP = 55,
+        LEFT_JAW = 2,
+        RIGHT_JAW = 14,
+        LEFT_LIP = 48,
+        RIGHT_LIP = 54,
     };
 
+    //Tuned by eye on the earlier 1-based points (49, 55, 3, 15), before the switch to dlib's 0-based ones
     constexpr double smile_threshold = 0.302;
 
     const double lip_width = landmarks.part(RIGHT_LIP).x() - landmarks.part(LEFT_LIP).x();
