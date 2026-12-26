@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <torch/torch.h>
+#include <fstream>
 #include <iostream>
 #include <string>
 #include "mnist_header.h"
