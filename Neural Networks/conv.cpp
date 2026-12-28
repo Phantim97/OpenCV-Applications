@@ -218,7 +218,7 @@ void train(const std::shared_ptr<Net>& network, DataLoader& loader, torch::optim
         // Execute the model on the input data
         auto output = network->forward(data);
 
-        //Using mean square error loss function to compute loss
+        //Negative log likelihood, which expects log_softmax output
         auto loss = torch::nll_loss(output, targets);
         auto acc = output.argmax(1).eq(targets).sum();
 
@@ -229,7 +229,7 @@ void train(const std::shared_ptr<Net>& network, DataLoader& loader, torch::optim
         //Update the parameters
         optimizer.step();
 
-        Loss += loss.item<float>();
+        Loss += loss.item<float>() * data.size(0); //loss is the average over this batch
         Acc += acc.item<float>();
     }
 
@@ -286,7 +286,7 @@ void test(std::shared_ptr<Net> network, DataLoader& loader, const size_t epoch, 
         torch::Tensor loss = torch::nll_loss(output, targets);
         torch::Tensor acc = output.argmax(1).eq(targets).sum();
 
-        Loss += loss.item<float>();
+        Loss += loss.item<float>() * data.size(0); //loss is the average over this batch
         Acc += acc.item<float>();
     }
 
